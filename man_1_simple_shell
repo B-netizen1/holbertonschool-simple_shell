@@ -1,0 +1,40 @@
+.TH SIMPLE_SHELL 1 "December 2026" "1.0" "simple_shell man page"
+.SH NAME
+hsh \- simple UNIX command line interpreter
+.SH SYNOPSIS
+.B ./hsh
+.SH DESCRIPTION
+.B hsh
+is a simple command line interpreter that reads commands from standard input and executes them.
+It can run in interactive mode, where it displays a prompt and waits for the user to type a command,
+or in non-interactive mode, where commands are read from a pipe or a file.
+.SH COMPILATION
+gcc -Wall -Werror -Wextra -pedantic -std=gnu89 *.c -o hsh
+.SH EXAMPLES
+Interactive mode:
+.PP
+.nf
+$ ./hsh
+($) /bin/ls
+hsh main.c shell.c
+($) exit
+.fi
+.PP
+Non-interactive mode:
+.PP
+.nf
+$ echo "/bin/ls" | ./hsh
+hsh main.c shell.c
+.fi
+.SH EXIT STATUS
+Returns the exit status of the last command executed.
+.SH ERRORS
+When a command is not found, hsh prints an error using the program name from argv[0]:
+.PP
+.nf
+./hsh: 1: qwerty: not found
+.fi
+.SH SEE ALSO
+sh(1)
+.SH AUTHORS
+See the AUTHORS file in the repository.
