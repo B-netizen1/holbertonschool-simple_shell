@@ -10,6 +10,7 @@
 
 extern char **environ;
 
+int print_env(void);
 char **split_line(char *line);
 int run_command(char **args, char *name, unsigned int count);
 char *_getenv(const char *name);
