@@ -12,5 +12,7 @@ extern char **environ;
 
 char **split_line(char *line);
 int run_command(char **args, char *name, unsigned int count);
+char *_getenv(const char *name);
+char *find_path(char *cmd);
 
 #endif /* MAIN_H */

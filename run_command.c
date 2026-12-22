@@ -12,8 +12,10 @@ int run_command(char **args, char *name, unsigned int count)
 {
 	pid_t pid;
 	int status;
+	char *full_path;
 
-	if (access(args[0], X_OK) != 0)
+	full_path = find_path(args[0]);
+	if (full_path == NULL)
 	{
 		fprintf(stderr, "%s: %u: %s: not found\n",
 			name, count, args[0]);
@@ -23,14 +25,17 @@ int run_command(char **args, char *name, unsigned int count)
 	if (pid == -1)
 	{
 		perror("fork");
+		free(full_path);
 		return (1);
 	}
 	if (pid == 0)
 	{
-		execve(args[0], args, environ);
+		execve(full_path, args, environ);
 		perror(name);
+		free(full_path);
 		_exit(126);
 	}
+	free(full_path);
 	if (waitpid(pid, &status, 0) == -1)
 	{
 		perror("waitpid");
