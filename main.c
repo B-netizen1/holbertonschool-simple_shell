@@ -31,6 +31,11 @@ int main(int ac, char **av)
 		args = split_line(line);
 		if (args == NULL)
 			continue;
+		if (args[0] != NULL && strcmp(args[0], "exit") == 0)
+		{
+			free(args);
+			break;
+		}
 		if (args[0] != NULL)
 			status = run_command(args, av[0], count);
 		free(args);
