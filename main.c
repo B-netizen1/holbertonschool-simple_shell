@@ -1,11 +1,11 @@
 #include "main.h"
 
 /**
- * main - simple shell 0.1
+ * main - simple shell
  * @ac: argument count
  * @av: argument vector
  *
- * Return: Always 0.
+ * Return: exit status of the last command executed
  */
 int main(int ac, char **av)
 {
@@ -13,22 +13,28 @@ int main(int ac, char **av)
 	size_t n = 0;
 	ssize_t nread;
 	unsigned int count = 0;
+	char **args;
+	int status = 0;
 
 	(void)ac;
 	while (1)
 	{
 		if (isatty(STDIN_FILENO))
+		{
 			printf("($) ");
+			fflush(stdout);
+		}
 		nread = getline(&line, &n, stdin);
 		if (nread == -1)
 			break;
 		count++;
-		if (line[nread - 1] == '\n')
-			line[nread - 1] = '\0';
-		if (line[0] == '\0')
+		args = split_line(line);
+		if (args == NULL)
 			continue;
-		run_command(line, av[0], count);
+		if (args[0] != NULL)
+			status = run_command(args, av[0], count);
+		free(args);
 	}
 	free(line);
-	return (0);
+	return (status);
 }

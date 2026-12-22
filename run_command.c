@@ -2,34 +2,41 @@
 
 /**
  * run_command - forks and executes one command
- * @line: the command (one word)
+ * @args: NULL-terminated array, args[0] is the command
  * @name: program name (av[0])
  * @count: line number
  *
- * Return: nothing
+ * Return: exit status of the command, or 127 if it was not found
  */
-void run_command(char *line, char *name, unsigned int count)
+int run_command(char **args, char *name, unsigned int count)
 {
 	pid_t pid;
-	char *argv[2];
+	int status;
 
-	argv[0] = line;
-	argv[1] = NULL;
+	if (access(args[0], X_OK) != 0)
+	{
+		fprintf(stderr, "%s: %u: %s: not found\n",
+			name, count, args[0]);
+		return (127);
+	}
 	pid = fork();
 	if (pid == -1)
 	{
 		perror("fork");
-		return;
+		return (1);
 	}
 	if (pid == 0)
 	{
-		if (execve(line, argv, environ) == -1)
-		{
-			fprintf(stderr, "%s: %u: %s: not found\n",
-				name, count, line);
-			_exit(127);
-		}
+		execve(args[0], args, environ);
+		perror(name);
+		_exit(126);
 	}
-	else
-		wait(NULL);
+	if (waitpid(pid, &status, 0) == -1)
+	{
+		perror("waitpid");
+		return (1);
+	}
+	if (WIFEXITED(status))
+		return (WEXITSTATUS(status));
+	return (1);
 }
